@@ -1449,6 +1449,7 @@ let endless=false;const isEnd=()=>endless&&state==="play";
 let slowmo=0,timeLeft=START_TIME,overReason="hp",lastSec=-1,hitstop=0,screenFlash=0,sunY=34;
 const PH=[[255,255,255],[255,226,196],[255,176,140],[170,140,210],[100,112,185]];   // nappal → délután → naplemente → alkony → éj
 const SUNY=[34,42,62,92,150];
+const dayPh=k=>{const c=Math.floor(k/BONUS_EVERY)%8;return c<=4?c:8-c};   // nap → éj → hajnal → nap … (8 lépéses kör)
 const tint=[255,255,255];
 function fmtTime(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
 function updateTimerHUD(){
@@ -2185,7 +2186,7 @@ function startGame(run,en){
     difficulty.value=run.diff;
     score=run.score;combo=run.combo;kills=run.kills;ammo=run.ammo;hp=run.hp;prevHp=hp;timeLeft=run.timeLeft;
     dog.cd=run.dogCd||0;dog.mode=dog.cd>0?"roam":"ready";
-    const ph=Math.min(4,Math.floor(kills/BONUS_EVERY));
+    const ph=dayPh(kills);
     for(let i=0;i<3;i++)tint[i]=PH[ph][i];
     sunY=SUNY[ph];
     updateHUD();
@@ -3026,7 +3027,7 @@ sensEl.addEventListener("input",()=>{
 function update(dt){
   time+=dt;
   screenFlash=Math.max(0,screenFlash-dt);
-  const ph=Math.min(4,Math.floor(kills/BONUS_EVERY));            // 10 kacsánként új napszak
+  const ph=dayPh(kills);            // 10 kacsánként új napszak
   for(let i=0;i<3;i++)tint[i]+=(PH[ph][i]-tint[i])*Math.min(1,dt*1.6);
   sunY+=(SUNY[ph]-sunY)*Math.min(1,dt*.8);
   shake=Math.max(0,shake-dt);flashT=Math.max(0,flashT-dt);pumpT=Math.max(0,pumpT-dt);
